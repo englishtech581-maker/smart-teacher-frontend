@@ -6,9 +6,12 @@ import ParentApp from "./ParentApp.jsx";
 import { ForgotForm, ResetForm } from "./ResetPassword.jsx";
 import OwnerPage from "./OwnerPage.jsx";
 import SyncBar from "./SyncBar.jsx";
+import Landing from "./Landing.jsx";
 
 export default function App() {
   const [user, setUser] = useState(getUser());
+  // the front page is shown first; links such as ?reset=... go straight to the sign-in screen
+  const [view, setView] = useState(() => { const q = new URLSearchParams(window.location.search); return q.has("reset") || q.has("login") ? { page: "auth", mode: "login" } : { page: "home" }; });
   if (new URLSearchParams(window.location.search).has("owner")) return <div className="sta"><div className="sta-shell wide"><OwnerPage /></div></div>;
 
   function handleAuthed(u) {
@@ -17,12 +20,17 @@ export default function App() {
   function handleLogout() {
     clearSession();
     setUser(null);
+    setView({ page: "home" });
+  }
+
+  if (!user && view.page === "home") {
+    return <div className="sta"><Landing onLogin={() => setView({ page: "auth", mode: "login" })} onRegister={() => setView({ page: "auth", mode: "register", role: "admin" })} /></div>;
   }
 
   return (
     <div className="sta">
       <div className={"sta-shell" + (user && user.role === "admin" ? " wide" : "")}>
-        {!user && <AuthScreen onAuthed={handleAuthed} />}
+        {!user && <AuthScreen onAuthed={handleAuthed} initialMode={view.mode} initialRole={view.role} onBack={() => setView({ page: "home" })} />}
         {user && <SyncBar />}
         {user && user.role === "teacher" && <TeacherApp user={user} onLogout={handleLogout} />}
         {user && user.role === "admin" && <AdminApp user={user} onLogout={handleLogout} />}
@@ -33,9 +41,9 @@ export default function App() {
 }
 
 /* ---------- Auth ---------- */
-function AuthScreen({ onAuthed }) {
-  const [mode, setMode] = useState("login"); // login | register
-  const [role, setRole] = useState("teacher");
+function AuthScreen({ onAuthed, initialMode, initialRole, onBack }) {
+  const [mode, setMode] = useState(initialMode || "login"); // login | register
+  const [role, setRole] = useState(initialRole || "teacher");
   const [form, setForm] = useState({ name: "", email: "", password: "", schoolName: "", genderType: "", schoolId: "", inviteCode: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -107,6 +115,7 @@ function AuthScreen({ onAuthed }) {
 
   return (
     <>
+      {onBack && <button type="button" className="sta-linkbtn sta-backlink" onClick={onBack}>← Back to home</button>}
       <div className="sta-hero">
         <h1>Smart Teacher &amp;<br />Institute Assistant</h1>
         <div className="underline" />
