@@ -3,19 +3,22 @@ import { api } from "./api";
 import { ReportCardView, money } from "./Academics.jsx";
 import { DAYS } from "./AdminTimetable.jsx";
 import { VoucherView } from "./Voucher.jsx";
-
-const MODES = [["results", "Results"], ["homework", "Homework"], ["fees", "Fees"], ["week", "Timetable"]];
+import AppSections from "./AppSections.jsx";
 
 // Extra pages for one child: report card, homework, fees and timetable.
 export default function ChildExtras({ child }) {
-  const [mode, setMode] = useState("results");
   return (
     <div style={{ marginTop: 16 }}>
-      <div className="sta-tabs sta-noprint">{MODES.map(([k, l]) => <button key={k} className={`sta-tab ${mode === k ? "active" : ""}`} onClick={() => setMode(k)}>{l}</button>)}</div>
-      {mode === "results" && <Results id={child.id} />}
-      {mode === "homework" && <Homework id={child.id} />}
-      {mode === "fees" && <Fees id={child.id} />}
-      {mode === "week" && <Week id={child.id} />}
+      <AppSections
+        homeLabel="Back"
+        topTabs
+        items={[
+          { key: "results", label: "Results", icon: "🎓", color: "navy", parts: [{ key: "r", label: "Results", render: () => <Results id={child.id} /> }] },
+          { key: "homework", label: "Homework", icon: "📚", color: "teal", parts: [{ key: "h", label: "Homework", render: () => <Homework id={child.id} /> }] },
+          { key: "fees", label: "Fees", icon: "💰", color: "gold", parts: [{ key: "f", label: "Fees", render: () => <Fees id={child.id} /> }] },
+          { key: "week", label: "Timetable", icon: "🕒", color: "plum", parts: [{ key: "w", label: "Timetable", render: () => <Week id={child.id} /> }] },
+        ]}
+      />
     </div>
   );
 }

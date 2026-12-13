@@ -29,7 +29,7 @@ export default function App() {
 
   return (
     <div className="sta">
-      <div className={"sta-shell" + (user && user.role === "admin" ? " wide" : "")}>
+      <div className={"sta-shell" + (user ? (user.role === "admin" ? " wide" : " mid") : "")}>
         {!user && <AuthScreen onAuthed={handleAuthed} initialMode={view.mode} initialRole={view.role} onBack={() => setView({ page: "home" })} />}
         {user && <SyncBar />}
         {user && user.role === "teacher" && <TeacherApp user={user} onLogout={handleLogout} />}

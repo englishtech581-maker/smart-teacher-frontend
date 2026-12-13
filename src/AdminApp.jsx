@@ -13,23 +13,9 @@ import BooksPanel from "./BooksPanel.jsx";
 import SchoolBoard from "./Board.jsx";
 import AdminAccounts from "./AdminAccounts.jsx";
 
-// The principal's area. More tabs are added here as the school features arrive.
-const TABS = [
-  ["dash", "Dashboard"],
-  ["students", "Students"],
-  ["staff", "Staff"],
-  ["classes", "Classes"],
-  ["exams", "Exams"],
-  ["fees", "Fees"],
-  ["hr", "Staff HR"],
-  ["time", "Timetable"],
-  ["books", "Books"],
-  ["board", "Notices & calendar"],
-  ["school", "School"],
-];
+import AppSections from "./AppSections.jsx";
 
 export default function AdminApp({ user, onLogout }) {
-  const [tab, setTab] = useState("dash");
   const [school, setSchool] = useState(null);
 
   useEffect(() => {
@@ -50,25 +36,28 @@ export default function AdminApp({ user, onLogout }) {
         </div>
       </div>
 
-      <div className="sta-tabs sta-noprint">
-        {TABS.map(([key, label]) => (
-          <button key={key} className={`sta-tab ${tab === key ? "active" : ""}`} onClick={() => setTab(key)}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {tab === "dash" && <AdminDashboard user={user} />}
-      {tab === "students" && <AdminStudents />}
-      {tab === "staff" && <AdminStaff />}
-      {tab === "classes" && <AdminSections user={user} />}
-      {tab === "exams" && <AdminExams />}
-      {tab === "fees" && <AdminFees />}
-      {tab === "hr" && <AdminHR />}
-      {tab === "time" && <AdminTimetable />}
-      {tab === "books" && <BooksPanel userId={user.id} />}
-      {tab === "board" && <SchoolBoard canEdit />}
-      {tab === "school" && <><AdminSchool school={school} onSaved={setSchool} /><AdminAccounts /></>}
+      <AppSections
+        homeLabel="Home"
+        items={[
+          { key: "dash", label: "Dashboard", icon: "🏠", color: "navy", parts: [{ key: "d", label: "Dashboard", render: () => <AdminDashboard user={user} /> }] },
+          { key: "people", label: "People", icon: "👥", color: "sky", parts: [
+            { key: "students", label: "Students", render: () => <AdminStudents /> },
+            { key: "staff", label: "Staff", render: () => <AdminStaff /> },
+          ] },
+          { key: "classes", label: "Classes", icon: "🏫", color: "emerald", parts: [
+            { key: "classes", label: "Classes", render: () => <AdminSections user={user} /> },
+            { key: "time", label: "Timetable", render: () => <AdminTimetable /> },
+          ] },
+          { key: "exams", label: "Exams", icon: "📝", color: "plum", parts: [{ key: "e", label: "Exams", render: () => <AdminExams /> }] },
+          { key: "money", label: "Fees & Pay", icon: "💰", color: "gold", parts: [
+            { key: "fees", label: "Student fees", render: () => <AdminFees /> },
+            { key: "hr", label: "Staff HR & salary", render: () => <AdminHR /> },
+          ] },
+          { key: "books", label: "Books", icon: "📚", color: "teal", parts: [{ key: "b", label: "Books", render: () => <BooksPanel userId={user.id} /> }] },
+          { key: "board", label: "Notices", icon: "📢", color: "burgundy", parts: [{ key: "n", label: "Notices", render: () => <SchoolBoard canEdit /> }] },
+          { key: "school", label: "School", icon: "⚙️", color: "copper", parts: [{ key: "s", label: "School", render: () => <><AdminSchool school={school} onSaved={setSchool} /><AdminAccounts /></> }] },
+        ]}
+      />
     </>
   );
 }

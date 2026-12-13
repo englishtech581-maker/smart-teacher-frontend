@@ -24,19 +24,19 @@ export default function SyncBar() {
     <div className="sta-noprint">
       {s.offline && <div style={{ ...bar, background: "#F6E7C5", color: "#6B4A10" }}>📴 No internet. Saved pages still open, and attendance and marks you enter are kept on this phone.</div>}
       {s.pending > 0 && (
-        <div style={{ ...bar, background: "#E3EEE8", color: "#1F3A34", justifyContent: "space-between" }}>
+        <div style={{ ...bar, background: "#E3EAF4", color: "#12284A", justifyContent: "space-between" }}>
           <span>⏳ {s.pending} {s.pending === 1 ? "change is" : "changes are"} waiting to be sent{s.offline ? " (will send when you are online)" : ""}.</span>
           {!s.offline && <button className="sta-btn small" disabled={busy} onClick={send}>{busy ? "Sending…" : "Send now"}</button>}
         </div>
       )}
       {s.failed.map((f) => (
-        <div key={f.id} style={{ ...bar, background: "#F3DCDC", color: "#6E2B2B", justifyContent: "space-between" }}>
+        <div key={f.id} style={{ ...bar, background: "#F3DCDC", color: "#6E2030", justifyContent: "space-between" }}>
           <span>⚠️ {f.label} could not be saved: {f.reason}</span>
           <button className="sta-btn small ghost" onClick={() => { discardQueued(f.id); setS(syncStatus()); }}>Discard</button>
         </div>
       ))}
       {installEvent && (
-        <div style={{ ...bar, background: "#EFE7D4", color: "#1F3A34", justifyContent: "space-between" }}>
+        <div style={{ ...bar, background: "#ECE7D9", color: "#12284A", justifyContent: "space-between" }}>
           <span>Install this app on your phone to open it like a normal app.</span>
           <button className="sta-btn small" onClick={install}>Install</button>
         </div>

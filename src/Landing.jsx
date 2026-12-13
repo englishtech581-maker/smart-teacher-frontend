@@ -23,21 +23,21 @@ const STEPS = [
 
 function SchoolArt() {
   return (
-    <svg viewBox="50 8 300 190" className="sta-land-art" aria-hidden="true">
+    <svg viewBox="50 8 320 190" className="sta-land-art" aria-hidden="true">
       <defs>
-        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D9A441" stopOpacity=".35" /><stop offset="1" stopColor="#D9A441" stopOpacity="0" /></linearGradient>
+        <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E3BF69" stopOpacity=".95" /><stop offset="1" stopColor="#C9A24B" stopOpacity=".55" /></linearGradient>
       </defs>
       <circle cx="320" cy="60" r="38" fill="url(#sk)" />
-      <g fill="#F7F2E7" opacity=".95">
+      <g fill="#F5F2EA" opacity=".95">
         <rect x="90" y="96" width="240" height="96" rx="3" />
-        <polygon points="80,96 210,40 340,96" fill="#D9A441" />
-        <rect x="190" y="130" width="40" height="62" fill="#1F3A34" />
-        <rect x="108" y="116" width="30" height="26" fill="#365C52" /><rect x="152" y="116" width="26" height="26" fill="#365C52" />
-        <rect x="242" y="116" width="26" height="26" fill="#365C52" /><rect x="282" y="116" width="30" height="26" fill="#365C52" />
-        <rect x="108" y="154" width="30" height="26" fill="#365C52" /><rect x="282" y="154" width="30" height="26" fill="#365C52" />
-        <rect x="207" y="14" width="3" height="30" /><polygon points="210,14 236,22 210,30" fill="#D9A441" />
+        <polygon points="80,96 210,40 340,96" fill="#C9A24B" />
+        <rect x="190" y="130" width="40" height="62" fill="#12284A" />
+        <rect x="108" y="116" width="30" height="26" fill="#3C5478" /><rect x="152" y="116" width="26" height="26" fill="#3C5478" />
+        <rect x="242" y="116" width="26" height="26" fill="#3C5478" /><rect x="282" y="116" width="30" height="26" fill="#3C5478" />
+        <rect x="108" y="154" width="30" height="26" fill="#3C5478" /><rect x="282" y="154" width="30" height="26" fill="#3C5478" />
+        <rect x="207" y="14" width="3" height="30" /><polygon points="210,14 236,22 210,30" fill="#C9A24B" />
       </g>
-      <rect x="40" y="192" width="340" height="4" rx="2" fill="#F7F2E7" opacity=".5" />
+      <rect x="40" y="192" width="340" height="4" rx="2" fill="#F5F2EA" opacity=".5" />
     </svg>
   );
 }

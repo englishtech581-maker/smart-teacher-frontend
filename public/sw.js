@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone so it opens without internet. Data is handled inside the app (offline.js).
-const VERSION = "sta-v1";
+const VERSION = "sta-v2";
 const SHELL = ["/", "/manifest.webmanifest", "/icon-192.png"];
 
 self.addEventListener("install", (e) => {

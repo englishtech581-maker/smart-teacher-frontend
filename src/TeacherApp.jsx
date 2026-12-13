@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import SchoolBoard from "./Board.jsx";
+import AppSections from "./AppSections.jsx";
 import { TeacherMarks, TeacherHomework, TeacherWeek, LessonChat } from "./TeacherExtras.jsx";
 import { api } from "./api";
 import UploadBox from "./UploadBox.jsx";
@@ -9,7 +10,6 @@ export default function TeacherApp({ user, onLogout }) {
   const [classes, setClasses] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState(null);
-  const [tab, setTab] = useState("planner");
   const [board, setBoard] = useState(false);
 
   useEffect(() => {
@@ -44,23 +44,22 @@ export default function TeacherApp({ user, onLogout }) {
             <button className="sta-linkbtn" onClick={() => setSelected(null)}>Switch class</button>
           </div>
 
-          <div className="sta-tabs">
-            <button className={`sta-tab ${tab === "planner" ? "active" : ""}`} onClick={() => setTab("planner")}>📘 Lesson Planner</button>
-            <button className={`sta-tab ${tab === "students" ? "active" : ""}`} onClick={() => setTab("students")}>📊 Performance</button>
-            <button className={`sta-tab ${tab === "attendance" ? "active" : ""}`} onClick={() => setTab("attendance")}>🗓️ Attendance</button>
-            <button className={`sta-tab ${tab === "marks" ? "active" : ""}`} onClick={() => setTab("marks")}>📝 Marks</button>
-            <button className={`sta-tab ${tab === "homework" ? "active" : ""}`} onClick={() => setTab("homework")}>📚 Homework</button>
-            <button className={`sta-tab ${tab === "week" ? "active" : ""}`} onClick={() => setTab("week")}>🕒 My week</button>
-            <button className={`sta-tab ${tab === "board" ? "active" : ""}`} onClick={() => setTab("board")}>📢 Notices</button>
-          </div>
-
-          {tab === "planner" && <PlannerTab klass={selected} onUpdated={(patch) => setSelected({ ...selected, ...patch })} />}
-          {tab === "students" && <StudentsTab klass={selected} />}
-          {tab === "attendance" && <AttendanceTab klass={selected} />}
-          {tab === "marks" && <TeacherMarks klass={selected} />}
-          {tab === "homework" && <TeacherHomework klass={selected} />}
-          {tab === "week" && <TeacherWeek />}
-          {tab === "board" && <SchoolBoard canEdit={false} />}
+          <AppSections
+            key={selected.id}
+            items={[
+              { key: "lessons", label: "Lessons", icon: "📘", color: "navy", parts: [
+                { key: "planner", label: "Lesson planner", render: () => <PlannerTab klass={selected} onUpdated={(patch) => setSelected({ ...selected, ...patch })} /> },
+                { key: "homework", label: "Homework", render: () => <TeacherHomework klass={selected} /> },
+              ] },
+              { key: "class", label: "My class", icon: "🧑‍🎓", color: "emerald", parts: [
+                { key: "attendance", label: "Attendance", render: () => <AttendanceTab klass={selected} /> },
+                { key: "students", label: "Performance", render: () => <StudentsTab klass={selected} /> },
+              ] },
+              { key: "marks", label: "Marks", icon: "📝", color: "plum", parts: [{ key: "m", label: "Marks", render: () => <TeacherMarks klass={selected} /> }] },
+              { key: "week", label: "My week", icon: "🕒", color: "teal", parts: [{ key: "w", label: "My week", render: () => <TeacherWeek /> }] },
+              { key: "board", label: "Notices", icon: "📢", color: "burgundy", parts: [{ key: "n", label: "Notices", render: () => <SchoolBoard canEdit={false} /> }] },
+            ]}
+          />
         </>
       )}
     </>
@@ -68,7 +67,8 @@ export default function TeacherApp({ user, onLogout }) {
 }
 
 function ClassPicker({ classes, loaded, onOpen, onCreated }) {
-  const [showForm, setShowForm] = useState(classes.length === 0);
+  const [showForm, setShowForm] = useState(null);
+  const formOpen = showForm === null ? (loaded && classes.length === 0) : showForm;
   const [form, setForm] = useState({ subject: "", grade: "", sectionId: "", chapter: "", topic: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -99,7 +99,7 @@ function ClassPicker({ classes, loaded, onOpen, onCreated }) {
 
   return (
     <>
-      {classes.length > 0 && !showForm && (
+      {classes.length > 0 && !formOpen && (
         <>
           <div className="sta-section-title">Your classes</div>
           {classes.map((c) => (
@@ -111,7 +111,7 @@ function ClassPicker({ classes, loaded, onOpen, onCreated }) {
           <button className="sta-linkbtn" onClick={() => setShowForm(true)}>+ Create a new class</button>
         </>
       )}
-      {(showForm || (loaded && classes.length === 0)) && (
+      {formOpen && (
         <div className="sta-card">
           <span className="sta-label">Subject</span>
           <input className="sta-input" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} placeholder="e.g. Mathematics" />
