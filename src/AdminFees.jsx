@@ -3,6 +3,7 @@ import { api } from "./api";
 import UploadBox from "./UploadBox.jsx";
 import { money } from "./Academics.jsx";
 import AdminFeeAuto from "./AdminFeeAuto.jsx";
+import { SendButtons } from "./AdminMessages.jsx";
 
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
@@ -14,6 +15,7 @@ function FeeLedger() {
   const [status, setStatus] = useState("");
   const [q, setQ] = useState("");
   const [gen, setGen] = useState({ title: "Tuition fee", amount: "", sectionId: "" });
+  const [receipt, setReceipt] = useState(null);
   const [pay, setPay] = useState({});
   const [msg, setMsg] = useState({ ok: "", error: "" });
 
@@ -35,7 +37,7 @@ function FeeLedger() {
   async function receive(r) {
     const amount = Number(pay[r.id] ?? r.balance);
     setMsg({ ok: "", error: "" });
-    try { await api.payFee({ chargeId: r.id, amount, method: "Cash" }); setPay({ ...pay, [r.id]: undefined }); setMsg({ ok: `${money(amount)} received from ${r.name}.`, error: "" }); load(); }
+    try { const res = await api.payFee({ chargeId: r.id, amount, method: "Cash" }); setPay({ ...pay, [r.id]: undefined }); setReceipt(res.receipt || null); setMsg({ ok: `${money(amount)} received from ${r.name}.`, error: "" }); load(); }
     catch (e) { setMsg({ ok: "", error: e.message }); }
   }
   async function del(r) {
@@ -72,6 +74,14 @@ function FeeLedger() {
         <button className="sta-btn" disabled={!gen.title.trim() || !(Number(gen.amount) > 0)} onClick={generate}>Create fees</button>
         <div className="sta-note">Pressing this twice never charges anyone twice.</div>
         {msg.ok && <div className="sta-note" style={{ color: "var(--sage)" }}>{msg.ok}</div>}
+        {receipt && (
+          <div className="sta-card" style={{ border: "1px solid var(--sage)", marginTop: 8 }}>
+            <b>Receipt for {receipt.name}</b>
+            <div className="sta-small" style={{ whiteSpace: "pre-wrap", margin: "6px 0" }}>{receipt.text}</div>
+            <SendButtons phone={receipt.phone} text={receipt.text} />
+            <button className="sta-linkbtn" onClick={() => setReceipt(null)}>Close</button>
+          </div>
+        )}
         {msg.error && <div className="sta-error">{msg.error}</div>}
       </div>
 

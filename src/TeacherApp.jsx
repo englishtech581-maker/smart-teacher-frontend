@@ -4,6 +4,7 @@ import AppSections from "./AppSections.jsx";
 import { TeacherMarks, TeacherHomework, TeacherWeek, LessonChat } from "./TeacherExtras.jsx";
 import { api } from "./api";
 import UploadBox from "./UploadBox.jsx";
+import { ErrorOrUpgrade } from "./Premium.jsx";
 import { computePerformance, chipClass, suggestionFor, todayStr, monthKey } from "./logic";
 
 export default function TeacherApp({ user, onLogout }) {
@@ -202,7 +203,7 @@ function PlannerTab({ klass, onUpdated }) {
         <button className="sta-btn" onClick={handleGenerate} disabled={!topic.trim() || loading}>
           {loading ? "Preparing guide..." : "Generate Teaching Guide"}
         </button>
-        {error && <div className="sta-error">{error}</div>}
+        <ErrorOrUpgrade error={error} />
       </div>
       {loading && <div className="sta-loading">Building lesson objectives, activities and assessment…</div>}
       {guide && <LessonGuideView guide={guide} rtl={language === "ur"} />}

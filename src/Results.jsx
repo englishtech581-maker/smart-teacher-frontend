@@ -37,6 +37,9 @@ export default function ResultsPanel({ sections, isAdmin }) {
             <div><span className="sta-label">Exam</span>
               <select className="sta-select" value={examId} onChange={(e) => setExamId(e.target.value)}>
                 <option value="annual">Whole year (all exams together)</option>
+                <option value="kind:monthly">All monthly tests together</option>
+                <option value="kind:quarterly">All quarterly exams together</option>
+                <option value="kind:term">All term exams together</option>
                 {(exams || []).map((e) => <option key={e.id} value={e.id}>{e.name} {e.year}</option>)}
               </select></div>
           )}
@@ -67,7 +70,7 @@ export default function ResultsPanel({ sections, isAdmin }) {
 function ClassResult({ r }) {
   const s = r.summary;
   return (
-    <div className="sta-printarea">
+    <div className="sta-printarea sta-widesheet">
       <div className="sta-card">
         <div style={{ textAlign: "center", marginBottom: 10 }}>
           <div style={{ fontFamily: "Georgia,serif", fontSize: 19, fontWeight: 700 }}>Result of class {r.section.grade}-{r.section.name}</div>
@@ -111,7 +114,7 @@ function SchoolResult({ r }) {
   const s = r.summary;
   const grades = ["A+", "A", "B", "C", "D", "E", "F"].filter((g) => r.gradeDistribution[g]);
   return (
-    <div className="sta-printarea">
+    <div className="sta-printarea sta-widesheet">
       <div className="sta-card">
         <div style={{ textAlign: "center", marginBottom: 10 }}>
           <div style={{ fontFamily: "Georgia,serif", fontSize: 19, fontWeight: 700 }}>Whole school result</div>

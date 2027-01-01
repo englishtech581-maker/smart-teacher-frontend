@@ -43,6 +43,12 @@ export function VoucherView({ v }) {
   );
 }
 
+export function smsLink(phone, text) {
+  const p = String(phone || "");
+  if (!/^03\d{9}$/.test(p)) return null;
+  return `sms:+92${p.slice(1)}?&body=${encodeURIComponent(text)}`;
+}
+
 export function waLink(phone, text) {
   const p = String(phone || "");
   if (!/^03\d{9}$/.test(p)) return null;

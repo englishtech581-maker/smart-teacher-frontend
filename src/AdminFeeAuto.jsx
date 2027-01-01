@@ -137,7 +137,7 @@ function PrintVouchers() {
       {error && <div className="sta-error">{error}</div>}
       {list && list.length === 0 && <div className="sta-empty">No fees found for this month and class.</div>}
       {list && list.length > 0 && <button className="sta-btn" style={{ marginTop: 10 }} onClick={() => window.print()}>Print {list.length} vouchers</button>}
-      <div className="sta-printarea">{list && list.map((v) => <VoucherView key={v.student.id} v={v} />)}</div>
+      <div className="sta-printarea sta-voucher-batch">{list && list.map((v) => <VoucherView key={v.student.id} v={v} />)}</div>
     </div>
   );
 }

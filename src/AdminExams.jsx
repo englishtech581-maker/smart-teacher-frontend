@@ -26,12 +26,13 @@ function ExamList() {
   const [exams, setExams] = useState(null);
   const [name, setName] = useState("");
   const [term, setTerm] = useState("");
+  const [kind, setKind] = useState("");
   const [error, setError] = useState("");
   const load = () => api.listExams().then(setExams).catch((e) => setError(e.message));
   useEffect(() => { load(); }, []);
   async function add() {
     setError("");
-    try { await api.createExam({ name, term }); setName(""); setTerm(""); load(); } catch (e) { setError(e.message); }
+    try { await api.createExam({ name, term, kind }); setName(""); setTerm(""); setKind(""); load(); } catch (e) { setError(e.message); }
   }
   async function del(e) {
     if (!window.confirm(`Delete "${e.name}" and all its marks? This cannot be undone.`)) return;
@@ -43,12 +44,16 @@ function ExamList() {
       {exams === null && !error && <div className="sta-loading">Loading…</div>}
       {exams && exams.length === 0 && <div className="sta-empty">No exams yet. Add the first one below, for example Mid-term.</div>}
       {exams && exams.length > 0 && <table className="sta-table"><tbody>{exams.map((e) => (
-        <tr key={e.id}><td><b>{e.name}</b> <span className="sta-small">{e.term || ""} {e.year}</span></td><td><button className="sta-linkbtn" onClick={() => del(e)}>Delete</button></td></tr>
+        <tr key={e.id}><td><b>{e.name}</b> <span className="sta-small">{e.kind ? `${e.kind} · ` : ""}{e.term || ""} {e.year}</span></td><td><button className="sta-linkbtn" onClick={() => del(e)}>Delete</button></td></tr>
       ))}</tbody></table>}
       <hr className="sta-divider" />
       <div className="sta-grid2">
         <div><span className="sta-label">Exam name *</span><input className="sta-input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Mid-term" /></div>
         <div><span className="sta-label">Term (optional)</span><input className="sta-input" value={term} onChange={(e) => setTerm(e.target.value)} placeholder="Term 1" /></div>
+        <div><span className="sta-label">Kind of exam</span>
+          <select className="sta-select" value={kind} onChange={(e) => setKind(e.target.value)}>
+            <option value="">Other / not sorted</option><option value="monthly">Monthly test</option><option value="quarterly">Quarterly exam</option><option value="term">Term exam</option>
+          </select></div>
       </div>
       <button className="sta-btn" disabled={!name.trim()} onClick={add}>Add exam</button>
       {error && <div className="sta-error">{error}</div>}

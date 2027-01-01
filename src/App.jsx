@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { api, getToken, getUser, setSession, clearSession } from "./api";
+import AccountantApp from "./AccountantApp.jsx";
 import TeacherApp from "./TeacherApp.jsx";
 import AdminApp from "./AdminApp.jsx";
 import ParentApp from "./ParentApp.jsx";
@@ -35,6 +36,7 @@ export default function App() {
         {user && user.role === "teacher" && <TeacherApp user={user} onLogout={handleLogout} />}
         {user && user.role === "admin" && <AdminApp user={user} onLogout={handleLogout} />}
         {user && user.role === "parent" && <ParentApp user={user} onLogout={handleLogout} />}
+        {user && user.role === "accountant" && <AccountantApp user={user} onLogout={handleLogout} />}
       </div>
     </div>
   );

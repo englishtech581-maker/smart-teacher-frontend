@@ -14,6 +14,10 @@ import SchoolBoard from "./Board.jsx";
 import AdminAccounts from "./AdminAccounts.jsx";
 
 import AppSections from "./AppSections.jsx";
+import IdCardsAndLists from "./IdCards.jsx";
+import AdminMessages from "./AdminMessages.jsx";
+import AdminSafety from "./AdminSafety.jsx";
+import PremiumPage from "./Premium.jsx";
 
 export default function AdminApp({ user, onLogout }) {
   const [school, setSchool] = useState(null);
@@ -43,6 +47,7 @@ export default function AdminApp({ user, onLogout }) {
           { key: "people", label: "People", icon: "👥", color: "sky", parts: [
             { key: "students", label: "Students", render: () => <AdminStudents /> },
             { key: "staff", label: "Staff", render: () => <AdminStaff /> },
+            { key: "cards", label: "ID cards & lists", render: () => <IdCardsAndLists school={school} /> },
           ] },
           { key: "classes", label: "Classes", icon: "🏫", color: "emerald", parts: [
             { key: "classes", label: "Classes", render: () => <AdminSections user={user} /> },
@@ -51,11 +56,12 @@ export default function AdminApp({ user, onLogout }) {
           { key: "exams", label: "Exams", icon: "📝", color: "plum", parts: [{ key: "e", label: "Exams", render: () => <AdminExams /> }] },
           { key: "money", label: "Fees & Pay", icon: "💰", color: "gold", parts: [
             { key: "fees", label: "Student fees", render: () => <AdminFees /> },
+            { key: "msgs", label: "WhatsApp messages", render: () => <AdminMessages /> },
             { key: "hr", label: "Staff HR & salary", render: () => <AdminHR /> },
           ] },
           { key: "books", label: "Books", icon: "📚", color: "teal", parts: [{ key: "b", label: "Books", render: () => <BooksPanel userId={user.id} /> }] },
           { key: "board", label: "Notices", icon: "📢", color: "burgundy", parts: [{ key: "n", label: "Notices", render: () => <SchoolBoard canEdit /> }] },
-          { key: "school", label: "School", icon: "⚙️", color: "copper", parts: [{ key: "s", label: "School", render: () => <><AdminSchool school={school} onSaved={setSchool} /><AdminAccounts /></> }] },
+          { key: "school", label: "School", icon: "⚙️", color: "copper", parts: [{ key: "prem", label: "⭐ Premium", render: () => <PremiumPage school={school} /> }, { key: "safe", label: "Backup, year-end & logins", render: () => <AdminSafety /> }, { key: "s", label: "School", render: () => <><AdminSchool school={school} onSaved={setSchool} /><AdminAccounts /></> }] },
         ]}
       />
     </>

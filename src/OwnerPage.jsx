@@ -27,6 +27,18 @@ export default function OwnerPage() {
     e.preventDefault(); setError("");
     try { await load(key); setAuthed(true); } catch (err) { setError(err.message); }
   }
+  async function setPlan(s, plan) {
+    setError("");
+    try {
+      let until = null;
+      if (plan === "premium") {
+        until = window.prompt(`Premium for ${s.name}: last day (like 2027-01-31). Leave empty for no end date.`, "") || null;
+        if (until === null && !window.confirm("Switch on Premium with no end date?")) return;
+      }
+      await call(`/schools/${s.id}/plan`, "PATCH", { plan, until });
+      await load();
+    } catch (err) { setError(err.message); }
+  }
   async function make() {
     setError("");
     try { await call("/codes", "POST", { note }); setNote(""); await load(); } catch (err) { setError(err.message); }
@@ -77,10 +89,20 @@ export default function OwnerPage() {
         <h3 style={{ marginBottom: 10 }}>Schools on the app</h3>
         {schools.length === 0 ? <div className="sta-empty">No schools yet.</div> : (
           <div className="sta-scroll"><table className="sta-table">
-            <thead><tr><th>School</th><th>Admin login</th><th>Students</th><th>Teachers</th><th>Since</th></tr></thead>
-            <tbody>{schools.map((s) => <tr key={s.id}><td><b>{s.name}</b></td><td>{s.admin_email}</td><td>{s.students}</td><td>{s.teachers}</td><td>{fmt(s.created_at)}</td></tr>)}</tbody></table></div>
+            <thead><tr><th>School</th><th>Admin login</th><th>Students</th><th>Teachers</th><th>Since</th><th>Plan</th></tr></thead>
+            <tbody>{schools.map((s) => <tr key={s.id}><td><b>{s.name}</b></td><td>{s.admin_email}</td><td>{s.students}</td><td>{s.teachers}</td><td>{fmt(s.created_at)}</td><td><PlanCell s={s} set={setPlan} /></td></tr>)}</tbody></table></div>
         )}
       </div>
     </div>
+  );
+}
+
+function PlanCell({ s, set }) {
+  const prem = s.plan === "premium";
+  return (
+    <span style={{ whiteSpace: "nowrap" }}>
+      {prem ? <b>⭐ Premium{s.plan_until ? ` to ${s.plan_until}` : ""}</b> : "Basic"}{" "}
+      <button className="sta-linkbtn" onClick={() => set(s, prem ? "basic" : "premium")}>{prem ? "Make Basic" : "Make Premium"}</button>
+    </span>
   );
 }

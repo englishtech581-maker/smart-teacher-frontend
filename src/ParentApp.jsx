@@ -9,11 +9,13 @@ export default function ParentApp({ user, onLogout }) {
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
   const [board, setBoard] = useState(false);
+  const [photos, setPhotos] = useState({});
 
   useEffect(() => {
     api.getChildren()
       .then(setChildren)
       .catch((err) => setError(err.message || "Could not load your children"));
+    api.childPhotos().then((m) => setPhotos(m || {})).catch(() => {});
   }, []);
 
   return (
@@ -43,8 +45,9 @@ export default function ParentApp({ user, onLogout }) {
               <div className="sta-section-title">Your children</div>
               {children.map((c) => (
                 <div className="sta-card" key={c.id} style={{ cursor: "pointer" }} onClick={() => setSelected(c)}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <b>{c.name}</b>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+                    {photos[c.id] ? <img src={photos[c.id]} alt="" style={{ width: 46, height: 60, objectFit: "cover", borderRadius: 6 }} /> : <span style={{ width: 46, height: 60, borderRadius: 6, background: "var(--paper-2)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🎓</span>}
+                    <b dir="auto" style={{ flex: 1 }}>{c.name}</b>
                     {c.latestPerformance && (
                       <span className={`sta-chip ${chipClass(performanceLabel(c))}`}>{performanceLabel(c)}</span>
                     )}

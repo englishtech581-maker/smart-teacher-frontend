@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { api } from "./api";
 import UploadBox from "./UploadBox.jsx";
+import { ErrorOrUpgrade } from "./Premium.jsx";
 import { MarksEntry, ActivitiesPanel } from "./Academics.jsx";
 import { DAYS } from "./AdminTimetable.jsx";
 import ResultsPanel from "./Results.jsx";
@@ -150,7 +151,7 @@ export function LessonChat({ klass, chapter, topic, language, bookId, guide }) {
         <input className="sta-input" style={{ marginBottom: 0 }} dir={dir} value={q} placeholder="Type your question" onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === "Enter" && ask()} />
         <button className="sta-btn small" style={{ flex: "0 0 auto" }} disabled={busy || !q.trim()} onClick={() => ask()}>Ask</button>
       </div>
-      {error && <div className="sta-error">{error}</div>}
+      <ErrorOrUpgrade error={error} />
     </div>
   );
 }

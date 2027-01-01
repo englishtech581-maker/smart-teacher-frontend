@@ -2,7 +2,7 @@
   --ink:#12284A; --ink-soft:#3C5478; --paper:#F5F2EA; --paper-2:#ECE7D9;
   --card:#FFFFFF; --mustard:#C9A24B; --mustard-deep:#9A7424; --maroon:#8A2C3B;
   --sage:#2F7D5C; --amber:#B7791F; --rule:#D8D2C0; --ink-faint:#7C8799;
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",sans-serif;
   background:var(--paper); color:var(--ink); min-height:100vh; width:100%;
   box-sizing:border-box;
 }
@@ -227,3 +227,66 @@
   .sta-topbar .who b{ color:#fff; font-family:Georgia,serif; font-size:24px; margin-left:6px; }
   .sta-topbar .sta-logout{ color:#F5F2EA; background:rgba(255,255,255,.14); padding:8px 16px; border-radius:20px; text-decoration:none; }
 }
+
+/* ---------- A5 portrait report card, ID cards, slips (piece 15) ---------- */
+@page a5card { size: A5 portrait; margin: 8mm; }
+@page a4sheet { size: A4 portrait; margin: 8mm; }
+@page a4wide { size: A4 landscape; margin: 8mm; }
+.sta-a5{ max-width:148mm; margin:0 auto 14px; font-size:12px; line-height:1.4; }
+.rc-head{ text-align:center; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:8px; }
+.rc-school{ font-family:Georgia,serif; font-size:19px; font-weight:700; }
+.rc-sub{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+.rc-who{ display:flex; gap:10px; align-items:center; margin-bottom:8px; }
+.rc-photo{ width:22mm; height:28mm; border:1px solid var(--rule); border-radius:3px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--ink-faint); flex:0 0 auto; }
+.rc-photo img{ width:100%; height:100%; object-fit:cover; }
+.rc-name{ font-size:15px; font-weight:700; }
+.rc-table{ width:100%; border-collapse:collapse; margin:4px 0; font-size:11.5px; }
+.rc-table th,.rc-table td{ border:1px solid #999; padding:2px 5px; text-align:center; }
+.rc-table th:first-child,.rc-table td:first-child{ text-align:left; }
+.rc-table th{ background:var(--paper-2); font-weight:600; }
+.rc-table.small td{ text-align:left; } .rc-table.small td:last-child{ text-align:right; }
+.rc-k{ font-size:9px; font-weight:400; color:var(--ink-soft); }
+.rc-total td{ font-weight:700; background:var(--paper); }
+.rc-pass{ color:var(--sage); font-weight:700; } .rc-fail{ color:var(--maroon); font-weight:700; }
+.rc-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+.rc-h{ font-weight:700; font-size:12px; margin-bottom:2px; }
+.rc-sm{ font-size:11px; }
+.rc-sign{ display:flex; justify-content:space-between; margin-top:26px; font-size:10.5px; }
+.rc-sign span{ border-top:1px solid #444; padding-top:2px; min-width:30mm; text-align:center; }
+
+/* ID cards: credit-card size, 10 to an A4 sheet */
+.idsheet{ display:grid; grid-template-columns:repeat(2, 85.6mm); gap:4mm; justify-content:center; }
+.idcard{ width:85.6mm; height:54mm; border:1px solid #555; border-radius:3mm; padding:2.5mm 3mm; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; page-break-inside:avoid; break-inside:avoid; background:#fff; color:#111; font-size:8.5pt; line-height:1.3; }
+.idcard .ic-top{ text-align:center; font-weight:700; font-size:9.5pt; border-bottom:1.5px solid #111; padding-bottom:1mm; margin-bottom:1.5mm; }
+.idcard.solid .ic-top{ background:var(--ink); color:#fff; margin:-2.5mm -3mm 2mm; padding:1.8mm 3mm; border:none; }
+.idcard .ic-body{ display:flex; gap:3mm; flex:1; }
+.idcard .ic-photo{ width:19mm; height:24mm; border:1px solid #777; flex:0 0 auto; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:7pt; color:#888; }
+.idcard .ic-photo img{ width:100%; height:100%; object-fit:cover; }
+.idcard .ic-name{ font-weight:700; font-size:10.5pt; }
+.idcard .ic-foot{ font-size:7pt; text-align:center; border-top:1px solid #999; padding-top:.8mm; }
+/* roll number slips: 3 to an A4 sheet */
+.slip{ border:1.5px dashed #555; padding:5mm 6mm; margin-bottom:5mm; page-break-inside:avoid; break-inside:avoid; font-size:11pt; background:#fff; color:#111; }
+.slip h4{ margin:0 0 2mm; font-family:Georgia,serif; font-size:14pt; text-align:center; }
+.slip .sl-row{ display:flex; justify-content:space-between; padding:1mm 0; border-bottom:1px dotted #aaa; }
+.slip .sl-sign{ display:flex; justify-content:space-between; margin-top:9mm; font-size:9pt; }
+.slip .sl-sign span{ border-top:1px solid #444; padding-top:1mm; min-width:35mm; text-align:center; }
+
+@media print{
+  .sta-a5{ page:a5card; max-width:none; margin:0; width:132mm; font-size:10pt; box-shadow:none !important; }
+  .sta-batch .sta-a5{ page-break-after:always; break-after:page; }
+  .sta-voucher-batch, .sta-printarea.sta-voucher-batch{ page:a5card; }
+  .sta-sheetprint{ page:a4sheet; }
+  .sta-widesheet{ page:a4wide; }
+  .idsheet{ grid-template-columns:repeat(2, 85.6mm); gap:3mm 4mm; }
+  .idcard{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+
+[dir="rtl"], [dir="auto"]{ line-height:1.9; }
+
+@media print{
+  .sta-side,.sta-banner,.sta-topbar,.sta-main-title,.sta-tabs,.sta-subtabs,.sta-appbar,.sta-appgrid{ display:none !important; }
+  .sta-desk{ display:block !important; }
+  html,body{ height:auto !important; }
+}
+@media print{ .sta{ min-height:0 !important; height:auto !important; } body{ margin:0 !important; } }
+a.sta-btn{ text-decoration:none; display:inline-block; text-align:center; }

@@ -141,51 +141,77 @@ export function ActivitiesPanel({ studentId, canDelete = true }) {
   );
 }
 
-/* ---------- The report card itself (also used by parents) ---------- */
+/* ---------- The report card itself (also used by parents). A5 portrait, one page ---------- */
+const KIND_ORDER = { monthly: 0, quarterly: 1, term: 2 };
+const KIND_LABEL = { monthly: "Monthly", quarterly: "Quarterly", term: "Term" };
 export function ReportCardView({ card }) {
   const ev = card.evaluation;
+  const st = card.student;
+  const at = card.attendance || { present: 0, late: 0, absent: 0, total: 0 };
+  // exams in a sensible order: monthly, quarterly, term, then the rest
+  const exams = [...card.exams].sort((a, b) => (KIND_ORDER[a.kind] ?? 3) - (KIND_ORDER[b.kind] ?? 3));
+  const subjects = [];
+  exams.forEach((e) => e.subjects.forEach((x) => { if (!subjects.includes(x.subject)) subjects.push(x.subject); }));
+  const cell = (e, subj) => { const x = e.subjects.find((y) => y.subject === subj); return x ? `${x.marks}/${x.total}` : "-"; };
   return (
-    <div className="sta-card sta-printarea">
-      <div style={{ textAlign: "center", marginBottom: 10 }}>
-        <div style={{ fontFamily: "Georgia,serif", fontSize: 20, fontWeight: 700 }}>{card.school}</div>
-        <div className="sta-small">Report card {card.year}</div>
+    <div className="sta-card sta-printarea sta-a5">
+      <div className="rc-head">
+        <div className="rc-school">{card.school}</div>
+        <div className="rc-sub">Result card · {card.year}</div>
       </div>
-      <div className="sta-grid2">
-        <div><b>{card.student.name}</b></div>
-        <div className="sta-small">{card.student.grade ? `Class ${card.student.grade}-${card.student.section}` : "No class"} · Adm. no. {card.student.admissionNo || "-"}</div>
-      </div>
-      {card.exams.length === 0 && <div className="sta-empty">No marks have been entered for {card.year} yet.</div>}
-      {card.exams.map((e) => (
-        <div key={e.id}>
-          <div className="sta-section-title">{e.name}{e.term ? ` (${e.term})` : ""}</div>
-          <div className="sta-scroll"><table className="sta-table">
-            <thead><tr><th>Subject</th><th>Marks</th><th>Out of</th><th>%</th><th>Grade</th></tr></thead>
-            <tbody>
-              {e.subjects.map((s) => <tr key={s.subject}><td>{s.subject}</td><td>{s.marks}</td><td>{s.total}</td><td>{s.pct}</td><td><b>{s.grade}</b></td></tr>)}
-              <tr><td><b>Total</b></td><td><b>{e.got}</b></td><td><b>{e.max}</b></td><td><b>{e.pct}</b></td><td><b>{e.grade}</b></td></tr>
-            </tbody></table></div>
-          <div className="sta-small" style={{ marginTop: 6 }}>
-            {e.position ? <>Position in class: <b>{e.position}</b> of {e.of} · </> : null}
-            Result: <b style={{ color: e.failedIn && e.failedIn.length ? "var(--maroon)" : "var(--sage)" }}>{e.failedIn && e.failedIn.length ? `Fail (${e.failedIn.join(", ")})` : "Pass"}</b>
-          </div>
+      <div className="rc-who">
+        <div className="rc-photo">{st.photo ? <img src={st.photo} alt="" /> : <span>Photo</span>}</div>
+        <div className="rc-info">
+          <div className="rc-name" dir="auto">{st.name}</div>
+          <div>{st.grade ? `Class ${st.grade}-${st.section}` : "No class"}{st.rollNo ? ` · Roll no. ${st.rollNo}` : ""}</div>
+          <div>Admission no. {st.admissionNo || "-"}</div>
+          {st.guardian && <div dir="auto">Guardian: {st.guardian}</div>}
         </div>
-      ))}
+      </div>
+      {exams.length === 0 && <div className="sta-empty">No marks have been entered for {card.year} yet.</div>}
+      {exams.length > 0 && (
+        <table className="rc-table">
+          <thead>
+            <tr><th>Subject</th>{exams.map((e) => <th key={e.id}>{e.name}{e.kind ? <div className="rc-k">{KIND_LABEL[e.kind]}</div> : null}</th>)}</tr>
+          </thead>
+          <tbody>
+            {subjects.map((sub) => <tr key={sub}><td dir="auto">{sub}</td>{exams.map((e) => <td key={e.id}>{cell(e, sub)}</td>)}</tr>)}
+            <tr className="rc-total"><td>Total</td>{exams.map((e) => <td key={e.id}>{e.got}/{e.max}</td>)}</tr>
+            <tr><td>Percentage</td>{exams.map((e) => <td key={e.id}>{e.pct}%</td>)}</tr>
+            <tr><td>Grade</td>{exams.map((e) => <td key={e.id}><b>{e.grade}</b></td>)}</tr>
+            <tr><td>Position</td>{exams.map((e) => <td key={e.id}>{e.position ? `${e.position} of ${e.of}` : "-"}</td>)}</tr>
+            <tr><td>Result</td>{exams.map((e) => { const f = e.failedIn && e.failedIn.length; return <td key={e.id} className={f ? "rc-fail" : "rc-pass"}>{f ? "Fail" : "Pass"}</td>; })}</tr>
+          </tbody>
+        </table>
+      )}
+      <div className="rc-two">
+        <div>
+          <div className="rc-h">Attendance</div>
+          {at.total === 0 ? <div className="rc-sm">No attendance recorded.</div> : (
+            <table className="rc-table small"><tbody>
+              <tr><td>Present</td><td>{at.present}</td></tr><tr><td>Late</td><td>{at.late}</td></tr>
+              <tr><td>Absent</td><td>{at.absent}</td></tr><tr><td>Out of</td><td>{at.total} days</td></tr>
+              <tr className="rc-total"><td>Attendance</td><td>{card.attendancePct}%</td></tr>
+            </tbody></table>
+          )}
+        </div>
+        <div>
+          <div className="rc-h">Annual evaluation</div>
+          {ev.overall === null ? <div className="rc-sm">Not enough information yet.</div> : (
+            <table className="rc-table small"><tbody>
+              {ev.parts.map((p) => <tr key={p.name}><td>{p.name} ({p.weight}%)</td><td>{p.pct}</td></tr>)}
+              <tr className="rc-total"><td>Overall</td><td>{ev.overall}% · {ev.grade}</td></tr>
+            </tbody></table>
+          )}
+        </div>
+      </div>
       {card.activities.length > 0 && (
-        <>
-          <div className="sta-section-title">Co-curricular activities</div>
-          <table className="sta-table"><tbody>{card.activities.map((a) => <tr key={a.id}><td>{a.activity} <span className="sta-small">{a.category || ""}</span></td><td>{a.marks !== null ? `${a.marks}/${a.total ?? "?"}` : ""}</td></tr>)}</tbody></table>
-        </>
+        <div className="rc-sm" style={{ marginTop: 6 }}><b>Co-curricular:</b> {card.activities.map((a) => `${a.activity}${a.marks !== null ? ` ${a.marks}/${a.total ?? "?"}` : ""}`).join(" · ")}</div>
       )}
-      <div className="sta-section-title">Annual evaluation</div>
-      {ev.overall === null ? <div className="sta-small">Not enough information yet.</div> : (
-        <>
-          <table className="sta-table"><thead><tr><th>Part</th><th>Score %</th><th>Weight</th></tr></thead>
-            <tbody>{ev.parts.map((p) => <tr key={p.name}><td>{p.name}</td><td>{p.pct}</td><td>{p.weight}%</td></tr>)}</tbody></table>
-          <div style={{ marginTop: 10, fontSize: 15 }}>Overall: <b>{ev.overall}%</b> · Grade <b>{ev.grade}</b> · {ev.remark}</div>
-        </>
-      )}
-      {card.conduct && <div className="sta-small" style={{ marginTop: 8 }}>Conduct: <b>{card.conduct.status}</b>{card.conduct.notes ? ` (${card.conduct.notes})` : ""}</div>}
-      <button className="sta-btn secondary sta-noprint" style={{ marginTop: 14 }} onClick={() => window.print()}>Print this report card</button>
+      {ev.overall !== null && ev.remark && <div className="rc-sm" style={{ marginTop: 4 }}><b>Remark:</b> {ev.remark}</div>}
+      {card.conduct && <div className="rc-sm"><b>Conduct:</b> {card.conduct.status}{card.conduct.notes ? ` (${card.conduct.notes})` : ""}</div>}
+      <div className="rc-sign"><span>Class teacher</span><span>Parent / guardian</span><span>Principal</span></div>
+      <button className="sta-btn secondary sta-noprint" style={{ marginTop: 14 }} onClick={() => window.print()}>Print this report card (A5)</button>
     </div>
   );
 }
