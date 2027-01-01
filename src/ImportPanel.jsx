@@ -133,7 +133,7 @@ export default function ImportPanel({ type = "students", onDone, extra, onShowLi
   async function run() {
     setBusy(`Saving… 0 of ${ready.length}`);
     setError("");
-    let imported = 0, skipped = [], classes = 0;
+    let imported = 0, updated = 0, skipped = [], classes = 0;
     const body = { ...(extra || {}), ...(cfg.needsExam ? { examId } : {}), ...(cfg.needsTotal ? { total: Number(total) } : {}) };
     try {
       const size = cfg.single ? Math.max(ready.length, 1) : BATCH;
@@ -149,6 +149,7 @@ export default function ImportPanel({ type = "students", onDone, extra, onShowLi
         }
         if (res) {
           imported += res.imported;
+          updated += res.updated || 0;
           classes += res.classes || 0;
           skipped = skipped.concat(res.skipped);
         } else {
@@ -157,7 +158,7 @@ export default function ImportPanel({ type = "students", onDone, extra, onShowLi
         }
         setBusy(`Saving… ${Math.min(i + size, ready.length)} of ${ready.length}`);
       }
-      setResult({ imported, classes, skipped: [...bad, ...skipped].sort((a, b) => a.row - b.row), total: rows.length });
+      setResult({ imported, updated, classes, skipped: [...bad, ...skipped].sort((a, b) => a.row - b.row), total: rows.length });
       setSheet(null); setFile(null);
       if (onDone) onDone();
     } catch (err) {
@@ -350,7 +351,7 @@ export default function ImportPanel({ type = "students", onDone, extra, onShowLi
 
       {result && (
         <>
-          <div className="sta-note" style={{ color: "var(--sage)" }}><b>{result.imported}</b> {cfg.noun} saved{result.classes ? ` in ${result.classes} classes` : ""}{result.skipped.length ? `, ${result.skipped.length} skipped` : ""}.</div>
+          <div className="sta-note" style={{ color: "var(--sage)" }}><b>{result.imported}</b> {cfg.noun} saved{result.classes ? ` in ${result.classes} classes` : ""}{result.updated ? `, ${result.updated} already saved students updated with their class and section` : ""}{result.skipped.length ? `, ${result.skipped.length} skipped` : ""}.</div>
           {onShowList && <button className="sta-btn small" style={{ margin: "6px 0" }} onClick={onShowList}>See all students</button>}
           {result.skipped.length > 0 && (
             <div className="sta-small" style={{ margin: "6px 0" }}>

@@ -153,7 +153,8 @@ export function suggestSectionMode(body, idx) {
   if (idx < 0) return "ignore";
   const vals = [...new Set(body.map((b) => String(b.cells[idx] ?? "").trim()).filter(Boolean))];
   if (!vals.length) return "ignore";
-  return vals.every((v) => v.length <= 3) ? "use" : "ignore";
+  // any short word ("Urdu", "Sindhi", "Boys", "A") is a section; only very long or endless lists are not
+  return vals.length <= 30 && vals.every((v) => v.length <= 25) ? "use" : "ignore";
 }
 
 export function buildRows(type, body, map, opts = {}) {
