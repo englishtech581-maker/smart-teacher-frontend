@@ -3,14 +3,16 @@ import * as XLSX from "xlsx";
 // What can be imported, and how to recognise each column by its heading.
 export const FIELDS = {
   students: [
-    { key: "name", label: "Student name", re: /name|student|pupil/i, avoid: /father|mother|guardian|parent|school/i, required: true },
-    { key: "admissionNo", label: "Admission no.", re: /adm|roll|reg(?!ion)|gr\s*no/i },
-    { key: "sectionLetter", label: "Section (only if it is a separate column)", re: /^\s*sec(tion)?\s*$/i },
-    { key: "className", label: "Class", re: /class|grade|std/i },
+    { key: "name", label: "Student name", re: /name|student|pupil/i, avoid: /father|mother|guardian|parent|school|wali|\bid\b|\bno\b|roll|reg|adm/i, required: true },
+    { key: "admissionNo", label: "Admission no.", re: /adm|reg(?!ion)|gr\s*no|g\.?r\.?\s*#|student\s*id|\bid\b|enrol/i, avoid: /roll/i },
+    { key: "sectionLetter", label: "Section (only if it is a separate column)", re: /^\s*(sec(tion)?|group|medium|shift)\s*$/i },
+    { key: "className", label: "Class", re: /class|grade|std|standard/i, avoid: /teacher|section|incharge/i },
     { key: "gender", label: "Gender", re: /gender|sex/i },
-    { key: "guardianName", label: "Guardian name", re: /(father|mother|guardian|parent).*name|^(father|guardian)$/i },
-    { key: "parentPhone", label: "Parent phone", re: /phone|mobile|contact|cell|whatsapp/i },
+    { key: "guardianName", label: "Guardian name", re: /(father|mother|guardian|parent|wali|walid).*(name)?|^(father|guardian)/i, avoid: /phone|mobile|contact|cell|cnic|occupation|mail|whatsapp|no\b/i },
+    { key: "parentPhone", label: "Parent phone", re: /phone|mobile|contact|cell|whatsapp|tel\b|number|\bno\b/i, avoid: /roll|reg|adm|cnic|sr|s\.no|^#/i },
     { key: "parentEmail", label: "Parent email", re: /mail/i },
+    { key: "rollNo", label: "Roll no.", re: /roll/i },
+    { key: "dob", label: "Date of birth", re: /birth|dob|d\.o\.b/i },
   ],
   staff: [
     { key: "name", label: "Name", re: /name/i, avoid: /father|husband|spouse|guardian|school/i, required: true },
@@ -37,28 +39,99 @@ function cellText(cell) {
   return String(cell.v ?? "");
 }
 
-// Reads the first sheet. Many school files have a title above the headings,
-// so the heading row is the first row with at least two filled cells.
-export function readSheet(buf) {
-  const wb = XLSX.read(buf, { type: "array", raw: true, cellNF: true }); // raw: CSV values are kept as typed
-  const ws = wb.Sheets[wb.SheetNames[0]];
+// Reads a workbook. Every sheet is read; for each one the heading row is searched for (school files
+// often have a school name, an address and empty rows above the real headings). The sheet that looks most
+// like the wanted data is chosen first, but the person can pick another sheet, another heading row, or
+// all sheets together.
+function sheetData(ws) {
   const data = [];
   if (ws && ws["!ref"]) {
     const ref = XLSX.utils.decode_range(ws["!ref"]);
     const lastRow = Math.min(ref.e.r, ref.s.r + 20000);
+    const lastCol = Math.min(ref.e.c, ref.s.c + 60);
     for (let r = ref.s.r; r <= lastRow; r++) {
       const row = [];
-      for (let c = ref.s.c; c <= ref.e.c; c++) row.push(cellText(ws[XLSX.utils.encode_cell({ r, c })]));
+      for (let c = ref.s.c; c <= lastCol; c++) row.push(cellText(ws[XLSX.utils.encode_cell({ r, c })]));
       data.push(row);
     }
   }
-  const h = data.findIndex((r) => r.filter((c) => String(c).trim()).length >= 2);
-  if (h < 0) return { headers: [], body: [] };
-  const headers = data[h].map((c) => String(c).trim());
+  return data;
+}
+const filled = (r) => r.filter((c) => String(c).trim()).length;
+
+// How many headings of this row are recognised as wanted columns.
+function headScore(type, row) {
+  if (!type || !FIELDS[type]) return 0;
+  const heads = row.map((c) => String(c).trim());
+  let n = 0;
+  for (const f of FIELDS[type]) if (heads.some((x) => x && f.re.test(x) && !(f.avoid && f.avoid.test(x)))) n++;
+  return n;
+}
+
+// Which row (0-based) holds the headings: the row that matches the most wanted columns in the first 40 rows,
+// and failing that the first row with two or more filled cells.
+export function findHeaderRow(type, data) {
+  let best = -1, bestScore = 1;
+  data.slice(0, 40).forEach((r, i) => {
+    if (filled(r) < 2) return;
+    const sc = headScore(type, r);
+    if (sc > bestScore) { best = i; bestScore = sc; }
+  });
+  if (best >= 0) return best;
+  return data.findIndex((r) => filled(r) >= 2);
+}
+
+export function tableFrom(data, h) {
+  if (h < 0 || h >= data.length) return { headers: [], body: [], headerRow: 0 };
+  const width = Math.max(...data.slice(h).map((r) => r.length));
+  const headers = Array.from({ length: width }, (_, i) => String(data[h][i] ?? "").trim());
   const body = [];
   data.slice(h + 1).forEach((r, i) => {
-    if (r.some((c) => String(c).trim())) body.push({ row: h + i + 2, cells: r }); // row number as shown in Excel
+    // rows with nothing in them, and formula leftovers such as "#REF!", are not students
+    if (filled(r) && !r.every((c) => !String(c).trim() || /^#(REF|N\/A|VALUE|DIV)/i.test(String(c).trim()))) {
+      body.push({ row: h + i + 2, cells: Array.from({ length: width }, (_, k) => r[k] ?? "") }); // row number as shown in Excel
+    }
   });
+  return { headers, body, headerRow: h + 1 };
+}
+
+// Returns { sheets: [{name, data, headerIdx, score, rows}], pick: index of the best sheet }.
+export function readWorkbook(buf, type) {
+  const wb = XLSX.read(buf, { type: "array", raw: true, cellNF: true }); // raw: CSV values are kept as typed
+  const sheets = wb.SheetNames.map((name) => {
+    const data = sheetData(wb.Sheets[name]);
+    const headerIdx = findHeaderRow(type, data);
+    const t = tableFrom(data, headerIdx);
+    const score = headerIdx >= 0 ? headScore(type, data[headerIdx]) : 0;
+    return { name, data, headerIdx, score, rows: t.body.length };
+  }).filter((s) => s.headerIdx >= 0);
+  if (!sheets.length) return { sheets: [], pick: -1 };
+  let pick = 0;
+  sheets.forEach((s, i) => { if (s.score * 1000 + s.rows > sheets[pick].score * 1000 + sheets[pick].rows) pick = i; });
+  return { sheets, pick };
+}
+
+// Same as before for callers that only want the best sheet.
+export function readSheet(buf, type) {
+  const w = readWorkbook(buf, type);
+  if (!w.sheets.length) return { headers: [], body: [] };
+  const s = w.sheets[w.pick];
+  return tableFrom(s.data, s.headerIdx);
+}
+
+// All sheets joined under one set of headings (one sheet per class is common). A last column
+// "Sheet name" is added so that it can be used as the class.
+export function joinSheets(sheets, type) {
+  const first = sheets[0];
+  const base = tableFrom(first.data, first.headerIdx);
+  const headers = [...base.headers, "Sheet name"];
+  const body = [];
+  for (const s of sheets) {
+    const t = tableFrom(s.data, s.headerIdx);
+    // match this sheet's columns to the first sheet's headings by name
+    const idx = base.headers.map((h, i) => { const j = t.headers.findIndex((x) => x.toLowerCase() === h.toLowerCase()); return j >= 0 ? j : (t.headers.length === base.headers.length ? i : -1); });
+    for (const r of t.body) body.push({ row: r.row, cells: [...idx.map((j) => (j >= 0 ? r.cells[j] : "")), s.name], sheet: s.name });
+  }
   return { headers, body };
 }
 
@@ -74,17 +147,40 @@ export function autoMap(type, headers) {
   return map;
 }
 
-export function buildRows(type, body, map) {
+// A section column can hold "A", "B", but also "Boys", "Urdu", or even a teacher's name. Short values are
+// used as the section by default; long or mixed ones are ignored unless the person chooses to use them.
+export function suggestSectionMode(body, idx) {
+  if (idx < 0) return "ignore";
+  const vals = [...new Set(body.map((b) => String(b.cells[idx] ?? "").trim()).filter(Boolean))];
+  if (!vals.length) return "ignore";
+  return vals.every((v) => v.length <= 3) ? "use" : "ignore";
+}
+
+export function buildRows(type, body, map, opts = {}) {
   return body.map((b) => {
     const o = { row: b.row };
     for (const f of FIELDS[type]) o[f.key] = map[f.key] >= 0 ? String(b.cells[map[f.key]] ?? "").trim() : "";
     if (type === "students") {
-      // "7" in one column and "A" in another becomes "7-A"
-      if (o.sectionLetter && /^\s*(class|grade)?\s*\d+(st|nd|rd|th)?\s*$/i.test(o.className)) o.className = `${o.className}-${o.sectionLetter}`;
+      if (!o.className && opts.fixedClass) o.className = String(opts.fixedClass).trim();
+      const sec = o.sectionLetter;
       delete o.sectionLetter;
+      // the class column may already say "7-A"; a separate section column is only used when chosen
+      if (sec && opts.sectionMode !== "ignore") o.sectionName = sec.slice(0, 20);
+      // "Boys" / "Girls" in a section column tells the gender when there is no gender column
+      if (!o.gender && /^(boys?|girls?)$/i.test(sec || "")) o.gender = /^b/i.test(sec) ? "Male" : "Female";
     }
     return o;
   });
+}
+
+// Which classes will be created, and how many students go into each (shown before uploading).
+export function classSummary(rows) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = r.className ? (r.sectionName ? `${r.className} ${r.sectionName}` : r.className) : "(no class)";
+    m.set(k, (m.get(k) || 0) + 1);
+  }
+  return [...m.entries()];
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -176,7 +272,7 @@ const looksLikeDate = (h) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(h) || /^\d{1,2}[\/.-
 const notSubject = /total|percent|%|grade|position|rank|result|remarks?|^s\.?\s*no|sr/i;
 
 export const CONFIG = {
-  students: { noun: "students", endpoint: "/import/students", sample: ["Ali Raza", "A-1021", "7-A", "M", "Raza Ahmed", "03001234567", ""], need: (r) => (r.name ? "" : "Name is missing") },
+  students: { noun: "students", endpoint: "/import/students", sample: ["Ali Raza", "A-1021", "7-A", "M", "Raza Ahmed", "03001234567", "", "12", "2014-03-25"], need: (r) => (r.name ? "" : "Name is missing") },
   staff: { noun: "staff members", endpoint: "/import/staff", sample: ["Ms Rabia", "Coordinator", "Primary", "03001234567", "", "2017-04-01"], need: (r) => (r.name ? "" : "Name is missing") },
   sections: { noun: "classes", endpoint: "/bulk/sections", sample: ["7-A", "teacher@school.pk"], need: needAll("className") },
   marks: {
