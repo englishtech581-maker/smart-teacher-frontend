@@ -8,6 +8,7 @@ import { ForgotForm, ResetForm } from "./ResetPassword.jsx";
 import OwnerPage from "./OwnerPage.jsx";
 import SyncBar from "./SyncBar.jsx";
 import Landing from "./Landing.jsx";
+import { PasswordBar } from "./PasswordBar.jsx";
 
 export default function App() {
   const [user, setUser] = useState(getUser());
@@ -33,6 +34,7 @@ export default function App() {
       <div className={"sta-shell" + (user ? (user.role === "admin" ? " wide" : " mid") : "")}>
         {!user && <AuthScreen onAuthed={handleAuthed} initialMode={view.mode} initialRole={view.role} onBack={() => setView({ page: "home" })} />}
         {user && <SyncBar />}
+        {user && <PasswordBar user={user} onChanged={setUser} />}
         {user && user.role === "teacher" && <TeacherApp user={user} onLogout={handleLogout} />}
         {user && user.role === "admin" && <AdminApp user={user} onLogout={handleLogout} />}
         {user && user.role === "parent" && <ParentApp user={user} onLogout={handleLogout} />}

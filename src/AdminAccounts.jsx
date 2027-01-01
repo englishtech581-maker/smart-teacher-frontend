@@ -1,8 +1,61 @@
 import React, { useState } from "react";
 import { api } from "./api";
+import { saveExcel } from "./importLogic.js";
 
 // For people who cannot use the email link (parents with a phone number, or when email is not set up).
 export default function AdminAccounts() {
+  return (
+    <>
+      <AutoLogins />
+      <Forgotten />
+    </>
+  );
+}
+
+// Logins made by the app: phone number = login, last 6 digits of the number = first password.
+function AutoLogins() {
+  const [pre, setPre] = useState(null);
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const load = () => api.accountsPreview().then(setPre).catch((e) => setError(e.message));
+  React.useEffect(() => { load(); }, []);
+  async function run() {
+    setBusy(true); setError("");
+    try { setRes(await api.accountsGenerate()); await load(); } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+  async function list() {
+    try {
+      const r = await api.accountsList();
+      saveExcel("teacher-parent-logins.xlsx", r.map((x) => ({ Name: x.name, Type: x.role === "teacher" ? "Teacher" : "Parent", "Login (phone number)": x.login, "First password": "last 6 digits of the phone number", "Changed the password?": x.new ? "Not yet" : "Yes" })), "Logins");
+    } catch (e) { setError(e.message); }
+  }
+  return (
+    <div className="sta-card">
+      <h3 style={{ marginBottom: 6 }}>Teacher and parent logins (automatic)</h3>
+      <div className="sta-small" style={{ marginBottom: 10 }}>
+        Every teacher (from the Staff list) and every parent (from the students' parent phone) gets a login on their own.
+        <b> Login = their phone number. First password = the last 6 digits of that number.</b> They are asked to choose their own password after logging in.
+        New students and staff get logins automatically when they are added or uploaded.
+      </div>
+      {pre && <div className="sta-note">Waiting for a login: <b>{pre.teachers}</b> teachers and <b>{pre.parents}</b> parents.</div>}
+      <div className="sta-row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <button className="sta-btn" disabled={busy || (pre && !pre.teachers && !pre.parents)} onClick={run}>{busy ? "Creating… (can take a minute)" : "Create the logins now"}</button>
+        <button className="sta-btn secondary" onClick={list}>⬇ Download the list in Excel</button>
+      </div>
+      {res && <div className="sta-note" style={{ color: "var(--sage)" }}>Created {res.teachers} teacher and {res.parents} parent logins.</div>}
+      {pre && pre.problems.length > 0 && (
+        <details style={{ marginTop: 8 }}>
+          <summary className="sta-small">{pre.problems.length} people could not get a login (tap to see why)</summary>
+          <table className="sta-table"><tbody>{pre.problems.map((p, i) => <tr key={i}><td>{p.name}</td><td>{p.phone}</td><td>{p.reason}</td></tr>)}</tbody></table>
+        </details>
+      )}
+      {error && <div className="sta-error">{error}</div>}
+    </div>
+  );
+}
+
+function Forgotten() {
   const [q, setQ] = useState("");
   const [rows, setRows] = useState(null);
   const [shown, setShown] = useState(null);

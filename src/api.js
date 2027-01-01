@@ -242,6 +242,10 @@ Object.assign(api, {
   deleteEvent: (id) => request(`/board/calendar/${id}`, { method: "DELETE" }),
   forgotPassword: (email) => request("/auth/forgot", { method: "POST", body: { email }, auth: false }),
   resetPassword: (token, password) => request("/auth/reset", { method: "POST", body: { token, password }, auth: false }),
+  accountsPreview: () => request("/accounts/preview"),
+  accountsGenerate: () => request("/accounts/generate", { method: "POST" }),
+  accountsList: () => request("/accounts/list"),
+  changePassword: (currentPassword, newPassword) => request("/auth/change-password", { method: "POST", body: { currentPassword, newPassword } }),
   listUsers: (q) => request(`/people/users?${qs({ q })}`),
   resetUserPassword: (id) => request(`/people/users/${id}/reset-password`, { method: "POST" }),
 });
