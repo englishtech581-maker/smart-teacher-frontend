@@ -330,3 +330,11 @@ export function templateText(type, wide) {
   const head = FIELDS[type].filter((f) => f.key !== "sectionLetter").map((f) => f.label).join(",");
   return `${head}\n${c.sample.join(",")}\n`;
 }
+
+// Saves rows as a real Excel file: rows is a list of objects, the keys are the column headings.
+export function saveExcel(fileName, rows, sheetName = "Sheet1") {
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wbk = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wbk, ws, sheetName.slice(0, 30));
+  XLSX.writeFile(wbk, fileName);
+}

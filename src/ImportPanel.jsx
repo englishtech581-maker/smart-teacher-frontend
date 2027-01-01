@@ -2,9 +2,9 @@ import React, { useState, useEffect } from "react";
 import { api } from "./api";
 import { shrinkForScan } from "./photo.js";
 import { PremiumCard, ErrorOrUpgrade } from "./Premium.jsx";
-import { FIELDS, CONFIG, readWorkbook, tableFrom, joinSheets, suggestSectionMode, classSummary, autoMap, buildRows, buildWideRows, suggestWideColumns, templateText } from "./importLogic.js";
+import { saveExcel, FIELDS, CONFIG, readWorkbook, tableFrom, joinSheets, suggestSectionMode, classSummary, autoMap, buildRows, buildWideRows, suggestWideColumns, templateText } from "./importLogic.js";
 
-const BATCH = 300;
+const BATCH = 40; // small batches: a slow server then never cuts a big batch off half way
 
 function download(name, text) {
   const blob = new Blob([text], { type: "text/csv" });
@@ -17,7 +17,7 @@ function download(name, text) {
 
 // Reads an Excel or CSV file, lets the person check how the columns were understood, then saves everything.
 // Used on every tab: `type` says what is being uploaded, `extra` carries things such as the chosen exam or class.
-export default function ImportPanel({ type = "students", onDone, extra }) {
+export default function ImportPanel({ type = "students", onDone, extra, onShowList }) {
   const cfg = CONFIG[type];
   const fields = FIELDS[type];
   const wideCfg = cfg.wide;
@@ -138,13 +138,26 @@ export default function ImportPanel({ type = "students", onDone, extra }) {
     try {
       const size = cfg.single ? Math.max(ready.length, 1) : BATCH;
       for (let i = 0; i < ready.length; i += size) {
-        const res = await api.importRows(cfg.endpoint, ready.slice(i, i + size), body);
-        imported += res.imported;
-        classes += res.classes || 0;
-        skipped = skipped.concat(res.skipped);
+        const part = ready.slice(i, i + size);
+        let res = null, lastErr = null;
+        for (let attempt = 0; attempt < 3 && !res; attempt++) {
+          try { res = await api.importRows(cfg.endpoint, part, body); } catch (err) {
+            lastErr = err;
+            if (err.message === "Not found") throw err;
+            await new Promise((r) => setTimeout(r, 2500 * (attempt + 1))); // server may be waking up
+          }
+        }
+        if (res) {
+          imported += res.imported;
+          classes += res.classes || 0;
+          skipped = skipped.concat(res.skipped);
+        } else {
+          // never lose track of rows: list every row of a failed batch
+          skipped = skipped.concat(part.map((r) => ({ row: r.row, name: r.name || r.title || "", reason: `Not saved: the server did not answer (${lastErr && lastErr.message}). Upload the same file again to finish.` })));
+        }
         setBusy(`Saving… ${Math.min(i + size, ready.length)} of ${ready.length}`);
       }
-      setResult({ imported, classes, skipped: [...bad, ...skipped].sort((a, b) => a.row - b.row) });
+      setResult({ imported, classes, skipped: [...bad, ...skipped].sort((a, b) => a.row - b.row), total: rows.length });
       setSheet(null); setFile(null);
       if (onDone) onDone();
     } catch (err) {
@@ -338,15 +351,21 @@ export default function ImportPanel({ type = "students", onDone, extra }) {
       {result && (
         <>
           <div className="sta-note" style={{ color: "var(--sage)" }}><b>{result.imported}</b> {cfg.noun} saved{result.classes ? ` in ${result.classes} classes` : ""}{result.skipped.length ? `, ${result.skipped.length} skipped` : ""}.</div>
+          {onShowList && <button className="sta-btn small" style={{ margin: "6px 0" }} onClick={onShowList}>See all students</button>}
           {result.skipped.length > 0 && (
-            <div className="sta-scroll">
+            <div className="sta-small" style={{ margin: "6px 0" }}>
+              Rows listed below were <b>not saved</b>. “Already in the school” or “Admission number already exists” just means that student is already there. Any other reason, fix it in your file (or upload the same file again) and the rest will be added.{" "}
+              <button className="sta-btn secondary small" onClick={() => saveExcel(`${type}-not-saved.xlsx`, result.skipped.map((s) => ({ "Row in your file": s.row, Name: s.name || "", Reason: s.reason })), "Not saved")}>Download this list in Excel</button>
+            </div>
+          )}
+          {result.skipped.length > 0 && (
+            <div className="sta-scroll" style={{ maxHeight: 360 }}>
               <table className="sta-table">
                 <thead><tr><th>Row in your file</th><th>Name</th><th>Why it was skipped</th></tr></thead>
                 <tbody>
-                  {result.skipped.slice(0, 50).map((s, i) => <tr key={i}><td>{s.row}</td><td>{s.name || ""}</td><td>{s.reason}</td></tr>)}
+                  {result.skipped.map((s, i) => <tr key={i}><td>{s.row}</td><td>{s.name || ""}</td><td>{s.reason}</td></tr>)}
                 </tbody>
               </table>
-              {result.skipped.length > 50 && <div className="sta-small">Showing the first 50 of {result.skipped.length}.</div>}
             </div>
           )}
         </>
