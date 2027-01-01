@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { api } from "./api";
+import { setBrand } from "./SchoolBrand.jsx";
 
 const TYPES = ["Primary", "Middle", "High school", "Deeni madrassa", "Other"];
 
@@ -33,7 +34,43 @@ function shrink(file) {
   });
 }
 
+// The logo keeps its see-through background: it is saved as a small PNG, at most 320 pixels wide or tall.
+function shrinkLogo(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) return reject(new Error("Please choose a picture (PNG or JPG)"));
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      for (const max of [320, 240, 160]) {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const data = c.toDataURL("image/png");
+        if (data.length < 300000) return resolve(data);
+      }
+      reject(new Error("This logo is too detailed. Please choose a simpler or smaller picture."));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file could not be read as a picture.")); };
+    img.src = url;
+  });
+}
+
 export default function AdminSchool({ school, onSaved }) {
+  const [logoMsg, setLogoMsg] = useState("");
+  async function chooseLogo(e) {
+    const file = e.target.files[0]; e.target.value = "";
+    if (!file) return;
+    setLogoMsg("Saving the logo…");
+    try {
+      const saved = await api.updateSchool({ logo: await shrinkLogo(file) });
+      setBrand(saved); onSaved(saved); setLogoMsg("Logo saved. It now appears on result cards, ID cards, roll slips and fee vouchers.");
+    } catch (err) { setLogoMsg(err.message); }
+  }
+  async function removeLogo() {
+    try { const saved = await api.updateSchool({ removeLogo: true }); setBrand(saved); onSaved(saved); setLogoMsg("Logo removed."); } catch (err) { setLogoMsg(err.message); }
+  }
   const [form, setForm] = useState({ name: "", schoolType: "", genderType: "", passMark: "40", city: "", phone: "" });
   const [photo, setPhoto] = useState(null); // a new photo chosen but not saved yet
   const [saving, setSaving] = useState(false);
@@ -76,6 +113,22 @@ export default function AdminSchool({ school, onSaved }) {
   return (
     <div className="sta-card">
       <h3 style={{ marginBottom: 12 }}>School profile</h3>
+
+      <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap", marginBottom: 12, padding: 10, border: "1px dashed var(--rule)", borderRadius: 8 }}>
+        <div style={{ width: 96, height: 96, display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid var(--rule)", borderRadius: 8, background: "#fff", overflow: "hidden", fontSize: 12, color: "var(--ink-faint)" }}>
+          {school && school.logo ? <img src={school.logo} alt="School logo" style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} /> : "No logo"}
+        </div>
+        <div>
+          <b>School logo</b>
+          <div className="sta-small" style={{ marginBottom: 6 }}>Printed at the top of result cards, with the school name under it. A square PNG with a clear background looks best.</div>
+          <label className="sta-btn secondary small" style={{ cursor: "pointer", display: "inline-block" }}>
+            {school && school.logo ? "Change logo" : "Upload logo"}
+            <input type="file" accept="image/*" style={{ display: "none" }} onChange={chooseLogo} />
+          </label>{" "}
+          {school && school.logo && <button className="sta-btn secondary small" onClick={removeLogo}>Remove</button>}
+          {logoMsg && <div className="sta-small" style={{ marginTop: 6 }}>{logoMsg}</div>}
+        </div>
+      </div>
 
       {shown ? <img className="sta-photo" src={shown} alt="Your school" /> : <div className="sta-empty">No school photo yet.</div>}
       <span className="sta-label">School photo (shown at the top of your dashboard)</span>

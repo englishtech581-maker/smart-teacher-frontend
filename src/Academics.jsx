@@ -1,3 +1,4 @@
+import { useBrand } from "./SchoolBrand.jsx";
 import React, { useState, useEffect } from "react";
 import { api } from "./api";
 import UploadBox from "./UploadBox.jsx";
@@ -145,6 +146,7 @@ export function ActivitiesPanel({ studentId, canDelete = true }) {
 const KIND_ORDER = { monthly: 0, quarterly: 1, term: 2 };
 const KIND_LABEL = { monthly: "Monthly", quarterly: "Quarterly", term: "Term" };
 export function ReportCardView({ card }) {
+  const brand = useBrand();
   const ev = card.evaluation;
   const st = card.student;
   const at = card.attendance || { present: 0, late: 0, absent: 0, total: 0 };
@@ -156,8 +158,10 @@ export function ReportCardView({ card }) {
   return (
     <div className="sta-card sta-printarea sta-a5">
       <div className="rc-head">
-        <div className="rc-school">{card.school}</div>
-        <div className="rc-sub">Result card · {card.year}</div>
+        {brand.logo && <img className="rc-logo" src={brand.logo} alt="" />}
+        <div className="rc-school" dir="auto">{card.school}</div>
+        {(brand.city || brand.phone) && <div className="rc-addr">{[brand.city, brand.phone].filter(Boolean).join(" · ")}</div>}
+        <div className="rc-sub"><span>Result card · {card.year}</span></div>
       </div>
       <div className="rc-who">
         <div className="rc-photo">{st.photo ? <img src={st.photo} alt="" /> : <span>Photo</span>}</div>

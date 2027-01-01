@@ -24,7 +24,7 @@ export function PasswordBar({ user, onChanged }) {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   return (
-    <div className="sta-no-print" style={{ margin: "6px 0" }}>
+    <div className="sta-noprint" style={{ margin: "6px 0" }}>
       {fresh && !open && (
         <div className="sta-note" style={{ background: "#fff3b0", display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
           <span>Your password is the <b>last 6 digits of your phone number</b>. For safety, please choose your own password.</span>

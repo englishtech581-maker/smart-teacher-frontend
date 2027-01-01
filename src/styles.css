@@ -233,9 +233,12 @@
 @page a4sheet { size: A4 portrait; margin: 8mm; }
 @page a4wide { size: A4 landscape; margin: 8mm; }
 .sta-a5{ max-width:148mm; margin:0 auto 14px; font-size:12px; line-height:1.4; }
-.rc-head{ text-align:center; border-bottom:2px solid var(--ink); padding-bottom:6px; margin-bottom:8px; }
-.rc-school{ font-family:Georgia,serif; font-size:19px; font-weight:700; }
-.rc-sub{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft); }
+.rc-head{ text-align:center; border-bottom:3px double var(--ink); padding-bottom:7px; margin-bottom:10px; }
+.rc-logo{ display:block; margin:0 auto 4px; height:20mm; max-width:60mm; object-fit:contain; }
+.rc-school{ font-family:Georgia,serif; font-size:20px; font-weight:700; line-height:1.25; }
+.rc-addr{ font-size:10.5px; color:var(--ink-soft); margin-top:1px; }
+.rc-sub{ margin-top:5px; }
+.rc-sub span{ display:inline-block; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:2px 12px; border-radius:10px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
 .rc-who{ display:flex; gap:10px; align-items:center; margin-bottom:8px; }
 .rc-photo{ width:22mm; height:28mm; border:1px solid var(--rule); border-radius:3px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:10px; color:var(--ink-faint); flex:0 0 auto; }
 .rc-photo img{ width:100%; height:100%; object-fit:cover; }
@@ -257,7 +260,8 @@
 /* ID cards: credit-card size, 10 to an A4 sheet */
 .idsheet{ display:grid; grid-template-columns:repeat(2, 85.6mm); gap:4mm; justify-content:center; }
 .idcard{ width:85.6mm; height:54mm; border:1px solid #555; border-radius:3mm; padding:2.5mm 3mm; box-sizing:border-box; display:flex; flex-direction:column; overflow:hidden; page-break-inside:avoid; break-inside:avoid; background:#fff; color:#111; font-size:8.5pt; line-height:1.3; }
-.idcard .ic-top{ text-align:center; font-weight:700; font-size:9.5pt; border-bottom:1.5px solid #111; padding-bottom:1mm; margin-bottom:1.5mm; }
+.idcard .ic-top{ display:flex; align-items:center; justify-content:center; gap:2mm; text-align:center; font-weight:700; font-size:9.5pt; border-bottom:1.5px solid #111; padding-bottom:1mm; margin-bottom:1.5mm; }
+.idcard .ic-logo{ height:9mm; width:9mm; object-fit:contain; background:#fff; border-radius:1mm; }
 .idcard.solid .ic-top{ background:var(--ink); color:#fff; margin:-2.5mm -3mm 2mm; padding:1.8mm 3mm; border:none; }
 .idcard .ic-body{ display:flex; gap:3mm; flex:1; }
 .idcard .ic-photo{ width:19mm; height:24mm; border:1px solid #777; flex:0 0 auto; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:7pt; color:#888; }

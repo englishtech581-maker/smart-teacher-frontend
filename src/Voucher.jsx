@@ -1,14 +1,16 @@
 import React from "react";
 import { money } from "./Academics.jsx";
+import { useBrand } from "./SchoolBrand.jsx";
 
 const dmy = (d) => { const [y, m, day] = String(d).split("-"); return `${day}-${m}-${y}`; };
 
 function Copy({ v, label }) {
+  const brand = useBrand();
   const late = v.balance > 0 && v.dueDate < new Date().toISOString().slice(0, 10);
   return (
     <div className="sta-voucher-copy">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        <b style={{ fontFamily: "Georgia,serif", fontSize: 16 }}>{v.school}</b>
+        <span style={{ display: "flex", alignItems: "center", gap: 8 }}>{brand.logo && <img src={brand.logo} alt="" style={{ height: 34, objectFit: "contain" }} />}<b style={{ fontFamily: "Georgia,serif", fontSize: 16 }}>{v.school}</b></span>
         <span className="sta-small">{label}</span>
       </div>
       <div className="sta-small">Fee voucher, {v.monthName} · No. {v.voucherNo}</div>

@@ -71,7 +71,7 @@ function IdCards({ sections, school }) {
           <div className="idsheet">
             {data.students.map((s) => (
               <div key={s.id} className={`idcard ${saver ? "" : "solid"}`}>
-                <div className="ic-top">{school ? school.name : ""}<div style={{ fontWeight: 400, fontSize: "7pt" }}>Student ID card · {session}</div></div>
+                <div className="ic-top">{school && school.logo ? <img className="ic-logo" src={school.logo} alt="" /> : null}<div>{school ? school.name : ""}<div style={{ fontWeight: 400, fontSize: "7pt" }}>Student ID card · {session}</div></div></div>
                 <div className="ic-body">
                   {on("photo") && <div className="ic-photo">{data.photos[s.id] ? <img src={data.photos[s.id]} alt="" /> : "Photo"}</div>}
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -122,6 +122,7 @@ function RollSlips({ sections, school }) {
         <div className="sta-printarea sta-sheetprint">
           {data.students.map((s) => (
             <div key={s.id} className="slip">
+              {school && school.logo && <div style={{ textAlign: "center" }}><img src={school.logo} alt="" style={{ height: "14mm", objectFit: "contain" }} /></div>}
               <h4>{school ? school.name : ""}</h4>
               <div style={{ textAlign: "center", fontWeight: 700, marginBottom: "2mm" }}>Roll number slip{examName ? ` · ${examName}` : ""}</div>
               <div className="sl-row"><span>Student</span><b dir="auto">{s.name}</b></div>
