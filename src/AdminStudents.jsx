@@ -209,7 +209,17 @@ function EditStudent({ s, sections, onClose, onSaved }) {
   }
   async function save() {
     setBusy(true); setMsg("");
-    try { await api.editStudent(s.id, f); onSaved(); } catch (err) { setMsg(err.message); setBusy(false); }
+    try {
+      // send the class only if it was changed, and pick the existing section when the label matches one
+      const body = { ...f };
+      const was = s.grade ? `${s.grade}-${s.section}` : "";
+      if (String(f.className || "").trim().toLowerCase() === was.toLowerCase()) delete body.className;
+      else {
+        const hit = sections.find((x) => `${x.grade}-${x.name}`.toLowerCase() === String(f.className || "").trim().toLowerCase());
+        if (hit) { body.sectionId = hit.id; delete body.className; }
+      }
+      await api.editStudent(s.id, body); onSaved();
+    } catch (err) { setMsg(err.message); setBusy(false); }
   }
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   return (
