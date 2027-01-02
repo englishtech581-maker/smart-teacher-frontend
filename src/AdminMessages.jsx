@@ -38,7 +38,7 @@ export default function AdminMessages() {
       <div className="sta-tabs">{KINDS.map(([k, l]) => <button key={k} className={`sta-tab ${kind === k ? "active" : ""}`} onClick={() => setKind(k)}>{l}</button>)}</div>
       <div className="sta-card">
         <h3 style={{ marginBottom: 6 }}>{heading}</h3>
-        <div className="sta-small" style={{ marginBottom: 10 }}>Tap WhatsApp: it opens with the message already written, in English and Urdu. You only press Send. (Fully automatic sending needs a paid WhatsApp Business service.)</div>
+        <div className="sta-small" style={{ marginBottom: 10 }}>Tap WhatsApp: it opens with the message already written, in English and Urdu. You only press Send. Fee vouchers and reminders can also go out by themselves from your school's own number: see ⭐ Automatic WhatsApp.</div>
         {kind === "welcome" && <div style={{ maxWidth: 220 }}><span className="sta-label">Admitted in the last (days)</span><input className="sta-input" type="number" min="1" max="120" value={days} onChange={(e) => setDays(e.target.value)} /></div>}
         {kind === "birthday" && <div style={{ maxWidth: 220 }}><span className="sta-label">Another date (optional)</span><input className="sta-input" type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>}
         {error && <div className="sta-error">{error}</div>}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const BASE = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
@@ -85,6 +85,7 @@ export default function OwnerPage() {
             ))}</tbody></table></div>
         )}
       </div>
+      <UsageCard call={call} />
       <div className="sta-card">
         <h3 style={{ marginBottom: 10 }}>Schools on the app</h3>
         {schools.length === 0 ? <div className="sta-empty">No schools yet.</div> : (
@@ -104,5 +105,44 @@ function PlanCell({ s, set }) {
       {prem ? <b>⭐ Premium{s.plan_until ? ` to ${s.plan_until}` : ""}</b> : "Basic"}{" "}
       <button className="sta-linkbtn" onClick={() => set(s, prem ? "basic" : "premium")}>{prem ? "Make Basic" : "Make Premium"}</button>
     </span>
+  );
+}
+
+// What each school cost in a month: WhatsApp messages from its own number and its teachers' AI use.
+// Charge each school at least this much.
+function UsageCard({ call }) {
+  const [month, setMonth] = useState(new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 7));
+  const [d, setD] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let live = true; setD(null); setError("");
+    call(`/usage?month=${month}`).then((x) => live && setD(x)).catch((e) => live && setError(e.message));
+    return () => { live = false; };
+  }, [month]);
+  const pk = (usd) => "Rs " + Math.round(usd * (d ? d.usdPkr : 278)).toLocaleString("en-PK");
+  return (
+    <div className="sta-card">
+      <h3 style={{ marginBottom: 6 }}>Monthly cost of each school</h3>
+      <div className="sta-small" style={{ marginBottom: 10 }}>WhatsApp messages sent from each school's own number, and the AI its teachers used. Use it to bill each school.</div>
+      <input className="sta-input" type="month" style={{ maxWidth: 200 }} value={month} onChange={(e) => setMonth(e.target.value)} />
+      {error && <div className="sta-error">{error}</div>}
+      {!d && !error && <div className="sta-loading">Loading…</div>}
+      {d && (
+        <div className="sta-scroll"><table className="sta-table">
+          <thead><tr><th>School</th><th>Students</th><th>WhatsApp number</th><th>Messages</th><th>WhatsApp</th><th>AI requests</th><th>AI</th><th>Total</th></tr></thead>
+          <tbody>
+            {d.schools.map((s) => (
+              <tr key={s.id}>
+                <td><b>{s.name}</b>{s.plan === "premium" ? " ⭐" : ""}</td><td>{s.students}</td>
+                <td>{s.display_phone || "—"}{s.display_phone && !s.wa_on ? " (off)" : ""}</td>
+                <td>{s.wa_sent}{s.wa_failed ? <span className="sta-small"> · {s.wa_failed} failed</span> : null}</td>
+                <td>{pk(s.wa_usd)}</td><td>{s.ai_requests}</td><td>{pk(s.ai_usd)}</td><td><b>{"Rs " + s.total_pkr.toLocaleString("en-PK")}</b></td>
+              </tr>
+            ))}
+            <tr><td><b>All schools</b></td><td></td><td></td><td><b>{d.total.wa_sent}</b></td><td></td><td><b>{d.total.ai_requests}</b></td><td></td><td><b>{"Rs " + d.total.total_pkr.toLocaleString("en-PK")}</b></td></tr>
+          </tbody>
+        </table></div>
+      )}
+    </div>
   );
 }

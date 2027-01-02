@@ -31,7 +31,7 @@ function Settings() {
     setBusy(true); setMsg({ ok: "", error: "" });
     try {
       const r = await api.runAutoFees();
-      setMsg({ ok: `Done. ${r.charged} fees charged, ${r.vouchers} vouchers made, ${r.reminders} reminders made${d.emailReady ? `, ${r.emailed} emails sent${r.emailFailed ? ` (${r.emailFailed} failed)` : ""}` : ""}.`, error: "" });
+      setMsg({ ok: `Done. ${r.charged} fees charged, ${r.vouchers} vouchers made, ${r.reminders} reminders made${d.emailReady ? `, ${r.emailed} emails sent${r.emailFailed ? ` (${r.emailFailed} failed)` : ""}` : ""}${r.whatsapp ? `, ${r.whatsapp} sent on WhatsApp${r.whatsappFailed ? ` (${r.whatsappFailed} failed)` : ""}` : ""}${r.whatsappStopped === "limit" ? ". The monthly WhatsApp limit was reached" : ""}.`, error: "" });
     } catch (e) { setMsg({ ok: "", error: e.message }); } finally { setBusy(false); }
   }
   return (

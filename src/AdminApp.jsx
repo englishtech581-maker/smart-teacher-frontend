@@ -18,6 +18,7 @@ import IdCardsAndLists from "./IdCards.jsx";
 import AdminMessages from "./AdminMessages.jsx";
 import AdminSafety from "./AdminSafety.jsx";
 import PremiumPage from "./Premium.jsx";
+import AdminWhatsApp from "./AdminWhatsApp.jsx";
 
 export default function AdminApp({ user, onLogout }) {
   const [school, setSchool] = useState(null);
@@ -57,6 +58,7 @@ export default function AdminApp({ user, onLogout }) {
           { key: "money", label: "Fees & Pay", icon: "💰", color: "gold", parts: [
             { key: "fees", label: "Student fees", render: () => <AdminFees /> },
             { key: "msgs", label: "WhatsApp messages", render: () => <AdminMessages /> },
+            { key: "waauto", label: "⭐ Automatic WhatsApp", render: () => <AdminWhatsApp /> },
             { key: "hr", label: "Staff HR & salary", render: () => <AdminHR /> },
           ] },
           { key: "books", label: "Books", icon: "📚", color: "teal", parts: [{ key: "b", label: "Books", render: () => <BooksPanel userId={user.id} /> }] },

@@ -249,3 +249,12 @@ Object.assign(api, {
   listUsers: (q) => request(`/people/users?${qs({ q })}`),
   resetUserPassword: (id) => request(`/people/users/${id}/reset-password`, { method: "POST" }),
 });
+
+// ---- automatic WhatsApp from the school's own number, and monthly costs ----
+Object.assign(api, {
+  waSettings: () => request("/whatsapp"),
+  waSave: (p) => request("/whatsapp", { method: "PUT", body: p }),
+  waTest: (phone) => request("/whatsapp/test", { method: "POST", body: { phone } }),
+  waSendNow: () => request("/whatsapp/send-now", { method: "POST" }),
+  waUsage: (month) => request(`/whatsapp/usage?${qs({ month })}`),
+});
